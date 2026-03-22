@@ -1,4 +1,4 @@
 include README.md
 include TESTING_GUIDE.md
-include spec.md
+include PRODUCT_SPEC.md
 include LICENSE

@@ -1,4 +1,4 @@
-# LLM Debugger â€“ Lightweight Python Debugging Toolkit for LLM Apps
+# LLM Debugger - Lightweight Python Debugging Toolkit for LLM Apps
 
 ## 1. Overview
 
@@ -18,10 +18,10 @@ Unlike full observability platforms (e.g., LangSmith or Langfuse, which require 
 
 ---
 
-## 3. Nonâ€‘Goals
+## 3. Non-Goals
 
 - Not a full replacement for hosted observability platforms or experiment dashboards like LangSmith or Langfuse.
-- Not intended to be a full evaluation framework like DeepEval (batch datasets, many metrics) â€“ only lightweight perâ€‘call checks.
+- Not intended to be a full evaluation framework like DeepEval (batch datasets, many metrics) - only lightweight per-call checks.
 - Not responsible for model routing, retries, or production monitoring.
 
 ---
@@ -30,7 +30,7 @@ Unlike full observability platforms (e.g., LangSmith or Langfuse, which require 
 
 ### 4.1 Primary user
 
-- Python developer building an LLMâ€‘powered feature (chatbot, RAG endpoint, toolâ€‘using agent) who wants quick feedback on:
+- Python developer building an LLM-powered feature (chatbot, RAG endpoint, tool-using agent) who wants quick feedback on:
   - Why a particular call failed or hallucinated.
   - How to improve a specific prompt or configuration.
 
@@ -42,7 +42,7 @@ Unlike full observability platforms (e.g., LangSmith or Langfuse, which require 
 2. **Smoke testing new prompts**  
    Run a few sample prompts through the debugger before wiring them into LangSmith/Langfuse or CI pipelines.
 
-3. **Preâ€‘production checks**  
+3. **Pre-production checks**  
    Add a small test harness (e.g., `pytest`) that calls your LLM with `llm_debug` and asserts on check results (e.g., hallucination risk below threshold).
 
 ---
@@ -69,14 +69,14 @@ Unlike full observability platforms (e.g., LangSmith or Langfuse, which require 
 - Checks:
   - Prompt linting (static heuristics).
   - Response sanity / failure detection.
-  - Basic hallucinationâ€‘risk heuristic (no external API required).
+  - Basic hallucination-risk heuristic (no external API required).
   - Optional schema/format validation via simple rules (e.g., JSON parse check).
 - Output:
-  - Humanâ€‘readable CLI report.
+  - Human-readable CLI report.
   - Programmatic JSON report.
 - Local JSONL trace persistence and local dashboard view.
 
-Future versions may add integrations with DeepEval for contextâ€‘aware hallucination metrics, and with Langfuse/LangSmith for longâ€‘term tracing.
+Future versions may add integrations with DeepEval for context-aware hallucination metrics, and with Langfuse/LangSmith for long-term tracing.
 
 ---
 
@@ -132,7 +132,7 @@ When a LangChain retriever runs before the next model call, retrieved documents 
 
 ### 6.2 Instrumentation / Trace Capture
 
-For each LLM call inside the debug scope, the library must build an inâ€‘memory `Trace` object with at least:
+For each LLM call inside the debug scope, the library must build an in-memory `Trace` object with at least:
 
 - `trace_id` (UUID).
 - `start_time`, `end_time`, `latency_ms`.
@@ -147,7 +147,7 @@ If using the OpenAI Python client, token usage should be read from the response 
 
 If the call raises an exception inside the debug scope, the exception must be:
 
-- Reâ€‘raised to the caller (no swallowing).
+- Re-raised to the caller (no swallowing).
 - Captured into the `Trace` as `error`, and still included in the report.
 
 ---
@@ -160,7 +160,7 @@ All checks operate on a `Trace` and return a `CheckResult`:
 class CheckResult(BaseModel):
     name: str
     status: Literal["PASS", "WARN", "FAIL"]
-    score: Optional[float]  # 0â€“1 where applicable
+    score: Optional[float]  # 0-1 where applicable
     message: str            # human-readable summary
     details: dict           # structured payload as needed
 ```
@@ -169,7 +169,7 @@ class CheckResult(BaseModel):
 
 Detect patterns in the final prompt (system + user):
 
-- Missing or weak **task statement** (e.g., no â€œYour task is to â€¦â€).
+- Missing or weak **task statement** (e.g., no "Your task is to ...").
 - Lack of **output format instructions** for structured tasks.
 - Multiple unrelated tasks in one message without clear delineation.
 - Missing or ambiguous **role/instruction** in the system message.
@@ -184,28 +184,28 @@ For each detected issue, emit:
 Detect cases such as:
 
 - Empty or trivial responses.
-- Responses that clearly indicate internal error ("I cannot access the internet" when you didnâ€™t ask for browsing, etc.).
-- Nonâ€‘JSON output when the prompt explicitly requests JSON (simple `json.loads` attempt).
-- Truncated outputs (e.g., ends midâ€‘sentence and `usage.completion_tokens` is near `max_tokens`).
+- Responses that clearly indicate internal error ("I cannot access the internet" when you didn't ask for browsing, etc.).
+- Non-JSON output when the prompt explicitly requests JSON (simple `json.loads` attempt).
+- Truncated outputs (e.g., ends mid-sentence and `usage.completion_tokens` is near `max_tokens`).
 
 Output `FAIL` for hard errors, `WARN` for suspicious cases.
 
-#### 6.3.3 Basic hallucinationâ€‘risk heuristic (no context)
+#### 6.3.3 Basic hallucination-risk heuristic (no context)
 
-- Provide a simple, zeroâ€‘dependency heuristic such as:
+- Provide a simple, zero-dependency heuristic such as:
   - Flag prompts that look **unanswerable**.
   - Flag responses with **overconfident language** about speculative or unknown data.
-  - Flag when the model answers confidently after user phrases like â€œif you donâ€™t know, say you donâ€™t knowâ€ but there is no such disclaimer.
+  - Flag when the model answers confidently after user phrases like "if you don't know, say you don't know" but there is no such disclaimer.
 - Return:
   - `score` between 0 and 1 (e.g., 0 = safe, 1 = high risk).
-  - A short explanation of why itâ€™s high/low.
+  - A short explanation of why it's high/low.
 
 #### 6.3.4 Schema / format validation (MVP)
 
 If the user configures `expected_format="json"` (or passes a simple schema), run:
 
 - JSON parse check (fail if invalid).
-- Optional keyâ€‘presence check if keys are provided.
+- Optional key-presence check if keys are provided.
 
 Return `FAIL` on invalid output, with parse error or missing keys in `details`.
 
@@ -224,13 +224,13 @@ class Suggestion(BaseModel):
     config_changes: Optional[dict]  # e.g., {"temperature": 0.2}
 ```
 
-Suggestions can be ruleâ€‘based in the MVP:
+Suggestions can be rule-based in the MVP:
 
-- If `prompt_lint` finds missing output format â†’ suggest adding explicit JSON schema snippet.
-- If `schema` check fails â†’ suggest adding â€œYou must return valid JSON with keys: â€¦â€ and maybe lower temperature.
-- If hallucination risk is high â†’ suggest adding instructions like â€œIf you are unsure, say â€˜I donâ€™t knowâ€™â€ and ensuring relevant context is passed.
+- If `prompt_lint` finds missing output format -> suggest adding explicit JSON schema snippet.
+- If `schema` check fails -> suggest adding "You must return valid JSON with keys: ..." and maybe lower temperature.
+- If hallucination risk is high -> suggest adding instructions like "If you are unsure, say 'I don't know'" and ensuring relevant context is passed.
 
-In the future, you may add an **LLMâ€‘powered advisor mode** that uses a small model to generate richer suggestions; not required for MVP.
+In the future, you may add an **LLM-powered advisor mode** that uses a small model to generate richer suggestions; not required for MVP.
 
 ---
 
@@ -245,8 +245,8 @@ After context exit, the library must print a concise debug report, for example:
 Model: gpt-4.1  Latency: 1023 ms  Tokens: 180 (prompt 70, completion 110)
 
 Checks:
-  - prompt_lint: WARN â€“ No explicit output format specified.
-  - hallucination: HIGH (0.82) â€“ Overconfident answer to an unanswerable question.
+  - prompt_lint: WARN - No explicit output format specified.
+  - hallucination: HIGH (0.82) - Overconfident answer to an unanswerable question.
   - schema: PASS
 
 Suggestions:
@@ -270,7 +270,7 @@ This must be stable enough to be used in automated tests (e.g., asserting on `st
 
 #### 6.5.3 Logging / persistence (MVP)
 
-- In MVP, no persistent storage is required beyond inâ€‘memory trace.
+- In MVP, no persistent storage is required beyond in-memory trace.
 - Traces are appended to a local JSONL file for later inspection.
 - A built-in local dashboard can render saved traces, including tags, drift, waste, and context-window utilization.
 
@@ -280,11 +280,11 @@ This must be stable enough to be used in automated tests (e.g., asserting on `st
 
 All configuration should be optional kwargs on the context/decorator:
 
-- `checks: list[str]` â€“ which checks to run (defaults to a reasonable set).
-- `expected_format: Optional[str]` â€“ e.g., `"json"`.
-- `schema_keys: Optional[list[str]]` â€“ expected JSON keys.
-- `enable_cli: bool` â€“ show/hide CLI output.
-- `debug_name: Optional[str]` â€“ label to help distinguish traces.
+- `checks: list[str]` - which checks to run (defaults to a reasonable set).
+- `expected_format: Optional[str]` - e.g., `"json"`.
+- `schema_keys: Optional[list[str]]` - expected JSON keys.
+- `enable_cli: bool` - show/hide CLI output.
+- `debug_name: Optional[str]` - label to help distinguish traces.
 
 It should be possible to define a **global config** once (e.g., via `llm_debugger.configure(...)`) but this is not mandatory for MVP.
 
@@ -299,7 +299,7 @@ It should be possible to define a **global config** once (e.g., via `llm_debugge
 
 ---
 
-## 7. Nonâ€‘Functional Requirements
+## 7. Non-Functional Requirements
 
 ### 7.1 DX / Ergonomics
 
@@ -320,7 +320,7 @@ It should be possible to define a **global config** once (e.g., via `llm_debugge
 ### 7.4 Compatibility
 
 - Python 3.9+.
-- Compatible with OpenAIâ€™s official Python client versions in active use.
+- Compatible with OpenAI's official Python client versions in active use.
 
 ---
 
