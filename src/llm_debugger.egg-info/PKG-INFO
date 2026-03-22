@@ -4,6 +4,9 @@ Version: 0.1.0
 Summary: Lightweight Python Debugging Toolkit for LLM Apps
 Author-email: Sagar N <sagarnreddy95@gmail.com>
 License-Expression: MIT
+Project-URL: Homepage, https://github.com/sagar-n/llm-debugger
+Project-URL: Repository, https://github.com/sagar-n/llm-debugger
+Project-URL: Issues, https://github.com/sagar-n/llm-debugger/issues
 Keywords: llm,debugging,observability,langchain,ollama,openai,anthropic,watsonx,rag
 Classifier: Development Status :: 3 - Alpha
 Classifier: Intended Audience :: Developers

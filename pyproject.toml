@@ -53,5 +53,10 @@ langchain-ollama = ["langchain-core>=0.1.0,<2.0.0", "langchain-ollama>=0.1.0"]
 test = ["pytest>=7.0.0", "langchain-core>=0.1.0", "langgraph>=0.2.0"]
 dev = ["build>=1.2.2", "twine>=5.1.1"]
 
+[project.urls]
+Homepage = "https://github.com/sagar-n/llm-debugger"
+Repository = "https://github.com/sagar-n/llm-debugger"
+Issues = "https://github.com/sagar-n/llm-debugger/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
