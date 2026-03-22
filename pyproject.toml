@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-debugger"
+version = "0.1.0"
+description = "Lightweight Python Debugging Toolkit for LLM Apps"
+readme = {file = "README.md", content-type = "text/markdown"}
+requires-python = ">=3.9"
+license = "MIT"
+authors = [
+    {name = "Sagar N", email = "sagarnreddy95@gmail.com"},
+]
+keywords = [
+    "llm",
+    "debugging",
+    "observability",
+    "langchain",
+    "ollama",
+    "openai",
+    "anthropic",
+    "watsonx",
+    "rag",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Debuggers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "pydantic>=2.0.0",
+    "openai>=1.0.0",
+    "rich>=13.0.0"
+]
+
+[project.scripts]
+llm-debug = "llm_debugger.cli:main"
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.1.0,<2.0.0"]
+langgraph = ["langchain-core>=0.1.0,<2.0.0", "langgraph>=0.2.0"]
+langchain-ollama = ["langchain-core>=0.1.0,<2.0.0", "langchain-ollama>=0.1.0"]
+test = ["pytest>=7.0.0", "langchain-core>=0.1.0", "langgraph>=0.2.0"]
+dev = ["build>=1.2.2", "twine>=5.1.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

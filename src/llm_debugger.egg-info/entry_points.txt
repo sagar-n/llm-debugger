@@ -1,0 +1,2 @@
+[console_scripts]
+llm-debug = llm_debugger.cli:main
